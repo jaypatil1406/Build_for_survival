@@ -1,0 +1,71 @@
+{
+  "simulationLoaded": "simulation-loaded",
+  "simulationStarted": "simulation-started",
+  "simulationFinished": "simulation-finished",
+  "simulationProgress": "simulation-progress-event",
+  "dragItemDropped": "dragItem-dropped",
+  "dragItemReverted": "dragItem-reverted",
+  "nextBtnClicked": "nextButton-clicked",
+  "backBtnClicked": "backButton-clicked",
+  "closeBtnClicked": "closeButton-clicked",
+  "closeBtnYesClicked": "closePopupYes-clicked",
+  "closeBtnNoClicked": "closePopupNo-clicked",
+  "needHelpBtnClicked": "needHelpButton-clicked",
+  "needHelpPopupClose": "needHelpPopupClose-clicked",
+  "audBtnClicked": "audio-played",
+  "resetClicked": "reset-clicked",
+  "status": {
+    "notStarted": "NOT_STARTED",
+    "inProgress": "IN_PROGRESS",
+    "completed": "COMPLETED"
+  },
+  "screenIds": {
+    "launch": "launchScreen",
+    "video": "howToPlayVideo",
+    "activity": "activity",
+    "result": "resultScreen"
+  },
+  "itemTypes": {
+    "plant": "plant"
+  },
+  "dropTargets": {
+    "shelf": "shelf",
+    "gardenRow": "gardenRow"
+  },
+  "messages": {
+    "closePopupOpen": "Close Popup open",
+    "closePopupClosed": "Close Popup Closed",
+    "simulationClosed": "Simulation Closed"
+  },
+  "mediaPlay": "media-played",
+  "mediaResumed": "media-resumed",
+  "skipClicked": "skip-clicked",
+  "dragItemStarted": "dragItem-started",
+  "startBtnClicked": "startButton-clicked",
+  "exitClicked": "exit-clicked",
+  "keepGoingClicked": "keepGoing-clicked",
+  "popupCloseClicked": "popupClose-clicked",
+  "muteClicked": "mute-unmute-clicked",
+  "playAgainClicked": "playAgain-clicked",
+  "resumeClicked": "resume-clicked",
+  "startOverClicked": "startOver-clicked",
+  "navigationVisibility": "navigation-visibility-event",
+  "popupIds": {
+    "closePopup": "closePopup",
+    "continuePopup": "continuePopup",
+    "resumePopup": "resumePopup"
+  },
+  "mediaIds": {
+    "howToPlayVideo": "howToPlay-video",
+    "closePopupAudio": "closePopup-audio",
+    "continuePopupAudio": "continuePopup-audio"
+  },
+  "mediaTypes": {
+    "video": "VIDEO",
+    "audio": "AUDIO"
+  },
+  "audioTypes": {
+    "queAud": "queAud",
+    "popupAud": "popupAud"
+  }
+}

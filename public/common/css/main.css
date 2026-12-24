@@ -1,0 +1,5 @@
+@font-face{font-family:Signika;src:url(../fonts/signikaRegular.woff2)}@font-face{font-family:Signika;src:url(../fonts/signikaBold.woff2);font-weight:700}
+*{box-sizing:border-box}
+html,body,#root{width:100%;height:100%;margin:0;overflow:hidden;background:#211d31}
+.game-viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.game-canvas{display:block;flex:none;touch-action:none;user-select:none;outline:none}

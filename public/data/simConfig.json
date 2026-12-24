@@ -1,0 +1,27 @@
+{
+  "simId": "MOE_SC3_LO_007_SIM",
+  "title": "Build for Survival",
+  "isCreateJs": true,
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "timings": {
+    "selectionHold": 2000
+  },
+  "plants": {
+    "bean": {
+      "waterMin": 35,
+      "waterMax": 75
+    },
+    "sunflower": {
+      "waterMin": 35,
+      "waterMax": 65
+    },
+    "tomato": {
+      "waterMin": 55,
+      "waterMax": 72
+    }
+  }
+}
