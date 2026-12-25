@@ -58,7 +58,8 @@
       waterTick = 0,
       keyboardWaterTimer = 0,
       lightAt = 0,
-      airAt = 0;
+      airAt = 0,
+      nutrientIcon = null;
 
     const assets = g.SurvivalPlantAssets;
 
@@ -620,57 +621,116 @@
             x + 17, y - 16 + i * 10
           ], "#4594c8", 4);
         }
-      } else if (!clip("Symbol100", 0, [x - 19, y - 14, 38, 28], 1, 0, "guide-nutrients")) {
-        for (let i = 0; i < 20; i++) {
-          ellipse(
-            x - 22 + (i * 11) % 43,
-            y - 9 + (i * 13) % 18,
-            5, 4,
-            i % 3 ? "#4d3932" : "#79625c"
-          );
+      } else if (key === "nutrients") {
+        if (!nutrientIcon) {
+          nutrientIcon = new cj.Shape();
+          const p = nutrientIcon.graphics;
+          const colors = ["#2c2325", "#3e3032", "#514045", "#68555a", "#867276"];
+
+          p.beginFill("#392e31")
+            .moveTo(-29, 13)
+            .quadraticCurveTo(-28, 8, -23, 7)
+            .quadraticCurveTo(-20, 1, -15, 1)
+            .quadraticCurveTo(-12, -6, -7, -7)
+            .quadraticCurveTo(-5, -12, -1, -14)
+            .quadraticCurveTo(3, -16, 7, -11)
+            .quadraticCurveTo(12, -9, 15, -4)
+            .quadraticCurveTo(20, -1, 23, 5)
+            .quadraticCurveTo(29, 7, 31, 14)
+            .quadraticCurveTo(24, 17, 16, 16)
+            .quadraticCurveTo(0, 18, -14, 16)
+            .quadraticCurveTo(-24, 17, -29, 13).closePath();
+
+          let seed = 79;
+          const random = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+          };
+
+          for (let i = 0; i < 520; i++) {
+            const dy = -15 + random() * 31;
+            const halfWidth = 3.5 + 28 * Math.pow((dy + 15) / 31, 0.78);
+            const dx = (random() * 2 - 1) * halfWidth + Math.sin(dy * 0.32) * 1.4;
+            const w = 0.9 + random() * 1.9;
+            const h = 0.7 + random() * 1.6;
+            p.beginFill(colors[Math.floor(random() * colors.length)])
+              .drawEllipse(dx, dy, w, h);
+          }
         }
+
+        nutrientIcon.x = x;
+        nutrientIcon.y = y;
+        nutrientIcon.alpha = 1;
+        root.addChild(nutrientIcon);
+      }
+    }
+
+    function pourDuration(id) {
+      return id === "nutrients" ? 4000 : 1600;
+    }
+
+    function guideActive(key) {
+      const s = state();
+      const pouringNow = id =>
+        pour?.id === id && now - pour.at < pourDuration(id);
+
+      if (key === "material") {
+        return phase === "material" &&
+          (["soil", "pebbles"].includes(drag?.id) ||
+            pouringNow("soil") || pouringNow("pebbles"));
+      }
+
+      if (phase !== "care") return false;
+
+      switch (key) {
+        case "light":
+          return ["sun", "electric"].includes(press?.id) ||
+            (!!s.light && now - lightAt < (s.light === "sun" ? 15 : 7) * 42);
+        case "nutrients":
+          return drag?.id === "nutrients" || pouringNow("nutrients");
+        case "air":
+          return press?.id === "window" ||
+            (s.air && now - airAt < 30 * 42);
+        case "water":
+          return drag?.id === "watering";
+        default:
+          return false;
       }
     }
 
     function guide() {
-      const s = state();
-
       rect(35, 85, 107, 444, "#e9b8f9", "#533069", 12, 2);
       rect(40, 90, 97, 434, "#f3e5f9", "#ae80d0", 8, 1);
 
-      const care = phase === "care";
-      const water = waterLevel();
-      const range = model.waterRange;
-
-      const values = {
-        material: !!s.material,
-        light: !!s.light,
-        nutrients: s.nutrients,
-        air: s.air,
-        water: water >= range.waterMin && water <= range.waterMax
-      };
-
       ["material", "light", "nutrients", "air", "water"].forEach((k, i) => {
         const y = 97 + i * 84;
-        const locked = i > 0 && !care;
-        const done = values[k];
+        const locked = i > 0 && phase !== "care";
+        const inactive = locked || (k === "material" && phase !== "material");
+        const highlighted = !inactive && guideActive(k);
+
+        if (highlighted) {
+          const glow = rect(47, y, 84, 75, null, "#31d6fa", 9, 3);
+          glow.shadow = new cj.Shadow("#00c8f5", 0, 0, 8);
+        }
 
         rect(
           47, y, 84, 75,
-          locked ? "#f8f4fa" : "#f2c7fa",
-          locked ? "#e9dbed" : done ? "#56c1de" : "#80369c",
-          9, 2
+          inactive ? "#f8f4fa" : "#f2c7fa",
+          inactive ? "#e9dbed" : highlighted ? "#24c8ed" : "#80369c",
+          9, highlighted ? 3 : 2
         );
 
         const n = root.numChildren;
 
         guideIcon(k, 89, y + 27);
 
-        if (locked) {
+        if (inactive) {
           for (let j = n; j < root.numChildren; j++) {
-            root.getChildAt(j).alpha = 0.22;
+            root.getChildAt(j).alpha = locked ? 0.22 : 0.45;
           }
+        }
 
+        if (locked) {
           ellipse(82, y + 24, 16, 13, "#f8d3d6", "#813a42");
 
           rect(80, y + 30, 19, 15, "#f36e75", "#843442", 3, 1);
@@ -678,12 +738,7 @@
           text("•", 89, y + 38, 12, "#843442");
         }
 
-        text(t(k), 89, y + 60, 12, locked ? "#b0a7b3" : "#382047", true, 76);
-
-        if (!locked && done) {
-          ellipse(117, y + 3, 13, 13, "#65aa58");
-          mark(123.5, y + 9.5, true, 4);
-        }
+        text(t(k), 89, y + 60, 12, inactive ? "#b0a7b3" : "#382047", true, 76);
       });
     }
 
@@ -782,7 +837,7 @@
         }
       }
 
-      const duration = pour?.id === "nutrients" ? 4000 : 1600;
+      const duration = pourDuration(pour?.id);
 
       if (pour && now - pour.at < duration) {
         const name = pouring[pour.id];
@@ -815,6 +870,46 @@
         100,
         state().water + (drag?.id === "watering" ? drag.amount || 0 : 0)
       );
+    }
+
+    function waterGauge(level, waterMin, waterMax) {
+      const scale = W / 1920;
+      const x = 1111.9 * scale;
+      const y = 364.1 * scale;
+      const w = 87.4 * scale;
+      const h = 342.3 * scale;
+      const trackX = x + 49.95 * scale;
+      const trackY = y + 29.55 * scale;
+      const trackW = 19.9 * scale;
+      const trackH = 285.5 * scale;
+
+      if (!clip("Symbol35", 0, [x, y, w, h], 1, 0, "water-meter")) {
+        rect(x + 1.5, y + 2, w - 1, h - 1, "#9733c1", null, 14);
+        rect(x, y, w - 1.5, h - 1.5, "#e6aaff", "#80528c", 14, 0.7);
+        rect(x + 3, y + 3, w - 7.5, h - 7, "#f2e5f7", "#bb9bc9", 12, 0.7);
+        rect(trackX, trackY, trackW, trackH, "#d1b7db", "#9733c1", 0, 0.7);
+
+        for (let i = 0; i <= 21; i++) {
+          const tickY = trackY + trackH * i / 21;
+          const major = (21 - i) % 4 === 0;
+          line([trackX - (major ? 15 : 3), tickY, trackX, tickY], "#9733c1", 0.7);
+        }
+      }
+
+      if (level > 0) {
+        const color = level > waterMax
+          ? ["#4eaaff", "#0864ba"]
+          : level >= waterMin
+            ? ["#8dcc68", "#446708"]
+            : ["#ff6d6d", "#c83131"];
+        const inset = 0.45;
+        const fillHeight = (trackH - inset * 2) * Math.min(100, level) / 100;
+
+        rect(
+          trackX + inset, trackY + trackH - inset - fillHeight,
+          trackW - inset * 2, fillHeight, color[0], color[1], 0, 0.6
+        );
+      }
     }
 
     function careObjects() {
@@ -851,7 +946,7 @@
         }
       }
 
-      if (drag?.id !== "nutrients" && !(pour?.id === "nutrients" && now - pour.at < 4000)) {
+      if (drag?.id !== "nutrients" && !(pour?.id === "nutrients" && now - pour.at < pourDuration(pour.id))) {
         clip(
           "mcFertilizerHover",
           0,
@@ -868,49 +963,7 @@
 
       if (!level && drag?.id !== "watering") return;
 
-      const x = 705;
-      const y = 235;
-      const h = 172;
-
-      rect(x - 11, y - 14, 63, h + 39, "#f7e7ff", "#a570c0", 10, 2);
-      rect(x + 10, y, 15, h, "#dbc1e6", "#9b6fb7", 0, 1);
-      rect(x + 31, y, 10, h, "#dfcde9", "#9b6fb7", 2, 1);
-
-      rect(
-        x + 32,
-        y + h * (100 - waterMax) / 100,
-        8,
-        h * (waterMax - waterMin) / 100,
-        "#89c96c"
-      );
-
-      if (level > 0) {
-        rect(
-          x + 11,
-          y + h * (100 - level) / 100,
-          13,
-          h * level / 100,
-          level > waterMax
-            ? "#e69c5b"
-            : level >= waterMin
-              ? "#69c15a"
-              : "#83b9dc"
-        );
-      }
-
-      for (let i = 0; i <= 10; i++) {
-        line(
-          [x + (i % 2 ? 6 : 1), y + i * h / 10,
-            x + 10, y + i * h / 10],
-          "#aa7bc2", 1
-        );
-      }
-
-      text(Math.round(level) + "%", x + 19, y + h + 14, 13, "#5c3372");
-
-      if (!drag && level > 0 && phase === "care") {
-        button("drain", t("drain"), 689, 445, 85, 31, "#eee3f7", "#4c2a75", 16, "#645084");
-      }
+      waterGauge(level, waterMin, waterMax);
     }
 
     function resultText(result) {
